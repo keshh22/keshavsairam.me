@@ -6,7 +6,7 @@ export type Paper = {
   authors: string[];
   venue: string;
   venueShort: string; // shown on the card, e.g. "IEEE RCSM 2025"
-  myRole: 'First author' | 'Co-author';
+  myRole: 'Primary author' | 'Co-author';
   publisher: string;
   date: string; // "YYYY-MM"
   year: number;
@@ -44,13 +44,13 @@ export const publications: Paper[] = [
     authors: ['Keshav Sairam', 'Monika Agarwal', 'Aparajita Sinha', 'K. Pradeep'],
     venue: 'Communication and Intelligent Systems (ICCIS 2023), pp. 387–401',
     venueShort: 'Springer · ICCIS 2023',
-    myRole: 'First author',
+    myRole: 'Primary author',
     publisher: 'Springer Nature',
     date: '2024-05',
     year: 2024,
     url: 'https://link.springer.com/chapter/10.1007/978-981-97-2079-8_29',
     summary: 'Cut NASA Kepler data from 49 features to 8 with quasi-constant filtering, mutual information, correlation pruning and forward selection, then benchmarked six models against a published pipeline.',
-    badge: 'First author',
+    badge: 'Primary author',
     project: 'exoplanet-detection',
     keyResults: [
       { value: '98.99%', label: 'accuracy (Random Forest)' },

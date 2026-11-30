@@ -4,8 +4,8 @@ year: 2024
 domain: "research"
 order: 3
 featured: true
-summary: "First-author Springer paper. Feature selection and supervised learning flag likely exoplanets in NASA Kepler data."
-role: "First author · Springer, ICCIS 2023"
+summary: "Springer paper (primary author). Feature selection and supervised learning flag likely exoplanets in NASA Kepler data."
+role: "Primary author · Springer, ICCIS 2023"
 pipeline: ["Kepler archive", "Imputation", "49 → 8 features", "6 models", "Flask + React"]
 stack: ["scikit-learn", "Keras MLP", "XGBoost", "Feature selection", "Flask", "React"]
 paper: "https://link.springer.com/chapter/10.1007/978-981-97-2079-8_29"
