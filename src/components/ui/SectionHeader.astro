@@ -1,16 +1,23 @@
 ---
-import { sections, type SectionId } from '../../data/site';
+import { sections, sectionNumber, type SectionId } from '../../data/site';
 interface Props { id: SectionId; title?: string; lede?: string }
 const { id, title, lede } = Astro.props;
 const label = sections.find((s) => s.id === id)?.label;
 ---
 <header class="sh reveal">
-  <h2 class="sh__title">{title ?? label}</h2>
+  <p class="sh__kicker"><span class="accent">{sectionNumber(id)}</span> / {label}</p>
+  <h2 class="sh__title"><span>{title ?? label}</span></h2>
   {lede && <p class="sh__lede">{lede}</p>}
   <slot />
 </header>
 <style>
-  .sh { margin-bottom: clamp(24px, 3.5vw, 36px); max-width: 720px; }
-  .sh__title { font-size: clamp(26px, 3vw, 32px); letter-spacing: -.025em; }
-  .sh__lede { margin: 8px 0 0; font-size: 16px; color: var(--muted); }
+  .sh { margin-bottom: clamp(28px, 4vw, 48px); max-width: 760px; }
+  .sh__kicker { font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; }
+  .sh__title { font-size: clamp(34px, 4.6vw, 56px); letter-spacing: -.04em; overflow: hidden; padding-bottom: .08em; }
+  .sh__title > span { display: inline-block; }
+  :global(.js) .sh.reveal .sh__title > span { transform: translateY(105%); transition: transform 1s var(--ease) .1s; }
+  :global(.js) .sh.reveal:global(.is-in) .sh__title > span { transform: none; }
+  .sh__kicker::after { content: ""; display: inline-block; vertical-align: middle; height: 1px; width: 0; margin-left: 12px; background: var(--accent); transition: width 1s var(--ease) .3s; }
+  :global(.is-in) > .sh__kicker::after { width: 48px; }
+  .sh__lede { margin: 14px 0 0; font-size: 17px; color: var(--ink-2); max-width: 620px; }
 </style>

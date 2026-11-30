@@ -34,13 +34,14 @@ const isHome = Astro.url.pathname === '/';
 </header>
 
 <style>
-  .top { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 94%, transparent);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .top { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid transparent; transition: border-color .2s; }
   :global(.top.is-scrolled) { border-bottom-color: var(--line); }
   .top__inner { display: flex; align-items: center; gap: 20px; height: 64px; }
   .mark { display: inline-flex; align-items: baseline; gap: 12px; text-decoration: none; margin-right: auto; white-space: nowrap; }
   .mark__name { font-size: 17px; font-weight: 650; letter-spacing: -.03em; color: var(--ink); }
-  .mark__role { padding-left: 12px; border-left: 1px solid var(--line-2); font-size: 14px; color: var(--muted); }
+  .mark__role { padding-left: 12px; border-left: 1px solid var(--line-2); font: 500 11.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .mark:hover .mark__name { color: var(--accent); }
   .nav { display: flex; gap: 2px; }
   .nav__link { padding: 8px 11px; border-radius: 8px; text-decoration: none; color: var(--ink-2); font-size: 14px; transition: color .15s, background .15s; }
   .nav__link:hover { color: var(--ink); background: var(--bg-2); }

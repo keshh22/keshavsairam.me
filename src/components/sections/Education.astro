@@ -6,7 +6,7 @@ import { education } from '../../data/education';
   <SectionHeader id="education" title="Education" />
   <div class="edu">
     {education.map((e) => (
-      <div class:list={['edu__card card reveal', { 'edu__card--next': e.upcoming }]}>
+      <div class:list={['edu__card card glow reveal', { 'edu__card--next': e.upcoming }]} data-spot>
         <p class="label">{e.years}{e.upcoming && ' · Incoming'}</p>
         <h3>{e.school}</h3>
         <p class="edu__deg">{e.degree}</p>
@@ -19,6 +19,7 @@ import { education } from '../../data/education';
 <style>
   .edu { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
   .edu__card { padding: 22px; }
+  .edu__card--next { border-style: dashed; border-color: var(--accent); }
   .edu__card h3 { font-size: 20px; letter-spacing: -.02em; margin: 10px 0 6px; }
   .edu__deg { margin: 0; font-size: 15px; color: var(--ink); }
   .edu__d { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
