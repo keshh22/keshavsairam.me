@@ -5,6 +5,8 @@ export type Paper = {
   title: string;
   authors: string[];
   venue: string;
+  venueShort: string; // shown on the card, e.g. "IEEE RCSM 2025"
+  myRole: 'First author' | 'Co-author';
   publisher: string;
   date: string; // "YYYY-MM"
   year: number;
@@ -22,6 +24,8 @@ export const publications: Paper[] = [
     title: 'LangChain Orchestrated Ecosystem for Token-Aware LLM Routing, Hybrid Semantic Retrieval and Explainable Conversational Automation with Dynamic Data Handling',
     authors: ['Hanumanth Sastry Sistla', 'Bahubali Shiragapur', 'Vinay R', 'Keshav Sairam', 'Akshath Vijay Kumar', 'Karan A'],
     venue: '2025 IEEE 1st International Conference on Recent Trends in Computing and Smart Mobility (RCSM)',
+    venueShort: 'IEEE RCSM 2025',
+    myRole: 'Co-author',
     publisher: 'IEEE Xplore',
     date: '2025-12',
     year: 2025,
@@ -39,6 +43,8 @@ export const publications: Paper[] = [
     title: 'Potential Exoplanet Detection Using Feature Selection, Multilayer Perceptron, and Supervised Machine Learning',
     authors: ['Keshav Sairam', 'Monika Agarwal', 'Aparajita Sinha', 'K. Pradeep'],
     venue: 'Communication and Intelligent Systems (ICCIS 2023), pp. 387–401',
+    venueShort: 'Springer · ICCIS 2023',
+    myRole: 'First author',
     publisher: 'Springer Nature',
     date: '2024-05',
     year: 2024,
