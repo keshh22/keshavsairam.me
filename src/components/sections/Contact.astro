@@ -1,0 +1,64 @@
+---
+import { site, sectionNumber } from '../../data/site';
+import { channelsFor } from '../../data/contact';
+import { hasResume } from '../../lib/site';
+const channels = channelsFor('contact');
+---
+<section id="contact" class="section wrap">
+  <div class="cta card reveal" data-spot>
+    <p class="label"><span class="accent">{sectionNumber('contact')}</span> / Contact</p>
+    <h2 class="cta__title">Hiring for Summer 2028? <span class="accent">Let’s talk.</span></h2>
+
+    <div class="cta__grid">
+      <div>
+        <p class="label">Fastest: email</p>
+        <div class="cta__mail">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <button class="btn btn--sm" type="button" data-action="copy-email">Copy</button>
+        </div>
+        <div class="cta__row">
+          {hasResume && <a class="btn btn--primary" href={site.resume} download="KeshavSairam_Resume.pdf">Download resume</a>}
+          <button class:list={['btn', { 'btn--primary': !hasResume }]} type="button" data-action="copy-summary">Copy recruiter summary</button>
+          <a class="btn" href="/keshav-sairam.vcf" download>Save contact card</a>
+        </div>
+        <p class="cta__hint">The summary pastes cleanly into an ATS or notes. The contact card (.vcf) adds me to your address book.</p>
+        <p class="cta__clock label">{site.timezoneLabel} · <span data-clock={site.timezone}>—</span></p>
+      </div>
+
+      <ul class="ch" aria-label="Other ways to reach me">
+        {channels.map((c) => (
+          <li>
+            <a class:list={['ch__item', { 'ch__item--primary': c.primary }]} href={c.url} target="_blank" rel="noreferrer">
+              <span class="ch__top"><b>{c.label}</b><span class="ch__handle">{c.handle}</span><span class="ch__go" aria-hidden="true">↗</span></span>
+              <span class="ch__purpose">{c.purpose}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { position: relative; overflow: hidden; padding: clamp(24px, 5vw, 56px); }
+  .cta::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(700px circle at var(--mx, 80%) var(--my, 0%), var(--glow), transparent 55%); }
+  .cta__title { font-size: clamp(36px, 6vw, 72px); letter-spacing: -.045em; line-height: 1; margin: 16px 0 clamp(28px, 4vw, 44px); max-width: 16ch; }
+  .cta__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .cta__mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 22px; }
+  .cta__mail a { font-size: clamp(18px, 2.4vw, 26px); font-weight: 600; letter-spacing: -.02em; text-decoration: none; border-bottom: 2px solid var(--accent); overflow-wrap: anywhere; }
+  .cta__mail a:hover { color: var(--accent); }
+  .cta__row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cta__hint { margin: 14px 0 0; font-size: 13px; color: var(--muted); max-width: 46ch; }
+  .cta__clock { margin: 22px 0 0; }
+  .ch { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .ch__item { display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); text-decoration: none; transition: border-color .15s, transform .15s var(--ease); }
+  .ch__item:hover { border-color: var(--accent); transform: translateX(3px); }
+  .ch__item--primary { border-color: var(--line-2); background: var(--surface-2); }
+  .ch__top { display: flex; align-items: baseline; gap: 10px; }
+  .ch__top b { font-size: 16px; font-weight: 600; }
+  .ch__handle { font: 12px var(--mono); color: var(--muted); }
+  .ch__go { margin-left: auto; color: var(--muted); }
+  .ch__item:hover .ch__go { color: var(--accent); }
+  .ch__purpose { font-size: 13.5px; color: var(--ink-2); }
+  @media (max-width: 860px) { .cta__grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

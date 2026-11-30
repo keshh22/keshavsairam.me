@@ -1,0 +1,25 @@
+---
+import SectionHeader from '../ui/SectionHeader.astro';
+import { skillGroups } from '../../data/skills';
+---
+<section id="skills" class="section wrap">
+  <SectionHeader id="skills" title="Skills" />
+  <dl class="sk card glow reveal" data-spot>
+    {skillGroups.map((g) => (
+      <div class="sk__row">
+        <dt>{g.group}</dt>
+        <dd><ul class="chips">{g.skills.map((s) => <li>{s.name}</li>)}</ul></dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .sk { margin: 0; padding: 6px 22px; }
+  .sk__row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .sk__row:last-child { border-bottom: 0; }
+  .sk dt { font-weight: 600; font-size: 15px; }
+  .sk dd { margin: 0; }
+  .sk .chips li { font-size: 13px; padding: 7px 10px; }
+  @media (max-width: 640px) { .sk__row { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+</style>

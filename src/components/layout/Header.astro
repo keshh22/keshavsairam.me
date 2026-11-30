@@ -1,0 +1,59 @@
+---
+import { site, sections } from '../../data/site';
+import { hasResume } from '../../lib/site';
+const nav = sections.filter((s) => s.nav);
+---
+<header class="top">
+  <div class="wrap top__inner">
+    <a href="/" class="mark" aria-label={`${site.name}, home`}>
+      <span class="mark__name">{site.name}</span>
+      <span class="mark__role" aria-hidden="true">{site.shortTitle}</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      {nav.map((s) => <a class="nav__link" href={`/#${s.id}`} data-nav={s.id}>{s.label}</a>)}
+    </nav>
+    <div class="actions">
+      <button class="kbtn" type="button" data-palette-open aria-label="Open command menu">
+        Menu
+      </button>
+      {hasResume && <a class="btn btn--primary btn--sm resume-btn" href={site.resume} download="KeshavSairam_Resume.pdf">Resume</a>}
+      <button class="theme" type="button" data-theme-toggle aria-label="Toggle dark mode">
+        <svg class="theme__sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <svg class="theme__moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .top { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  :global(.top.is-scrolled) { border-bottom-color: var(--line); }
+  .top__inner { display: flex; align-items: center; gap: 20px; height: 64px; }
+  .mark { display: inline-flex; align-items: baseline; gap: 12px; text-decoration: none; margin-right: auto; white-space: nowrap; }
+  .mark__name { font-size: 17px; font-weight: 650; letter-spacing: -.03em; color: var(--ink); }
+  .mark__role { padding-left: 12px; border-left: 1px solid var(--line-2); font: 500 11.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .mark:hover .mark__name { color: var(--accent); }
+  .nav { display: flex; gap: 2px; }
+  .nav__link { padding: 8px 11px; border-radius: 8px; text-decoration: none; color: var(--ink-2); font-size: 14px; transition: color .15s, background .15s; }
+  .nav__link:hover { color: var(--ink); background: var(--bg-2); }
+  :global(.nav__link.is-active) { color: var(--ink); }
+  :global(.nav__link.is-active)::after { content: ""; display: block; height: 2px; margin-top: 2px; border-radius: 2px; background: var(--accent); }
+  .actions { display: flex; align-items: center; gap: 8px; }
+  .kbtn { display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px 0 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 13px; cursor: pointer; }
+  .kbtn:hover { border-color: var(--line-2); color: var(--ink); }
+  .kbtn { display: none; }
+  .theme { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+  .theme:hover { border-color: var(--line-2); }
+  .theme__sun { display: none; }
+  :global(:root[data-theme="dark"]) .theme__sun { display: block; }
+  :global(:root[data-theme="dark"]) .theme__moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .theme__sun { display: block; }
+    :global(:root:not([data-theme="light"])) .theme__moon { display: none; }
+  }
+  @media (max-width: 980px) { .nav { display: none; } }
+  @media (max-width: 999px) { .mark__role { display: none; } }
+  @media (max-width: 980px) { .kbtn { display: inline-flex; padding: 0 14px; color: var(--ink); } }
+</style>

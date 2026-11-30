@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import { site, sections } from '../../data/site';
+import { hasResume } from '../../lib/site';
+import { activeChannels } from '../../data/contact';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+type Item = { label: string; hint?: string; href?: string; action?: string; group: string };
+const items: Item[] = [
+  { group: 'Jump to', label: 'Top', href: '/#top' },
+  ...sections.map((s) => ({ group: 'Jump to', label: s.label, href: `/#${s.id}` })),
+  ...projects.map((p) => ({ group: 'Projects', label: p.data.title, hint: String(p.data.year), href: `/work/${p.id}/` })),
+  { group: 'Actions', label: 'Copy email address', hint: site.email, action: 'copy-email' },
+  { group: 'Actions', label: 'Copy recruiter summary', action: 'copy-summary' },
+  ...(hasResume ? [{ group: 'Actions', label: 'Download resume (PDF)', href: site.resume }] : []),
+  { group: 'Actions', label: 'Toggle light / dark', action: 'theme' },
+  { group: 'Actions', label: 'Save contact card (.vcf)', href: '/keshav-sairam.vcf' },
+  ...activeChannels.map((c) => ({ group: 'Reach me', label: c.label, hint: c.handle, href: c.url })),
+];
+const groups = [...new Set(items.map((i) => i.group))];
+---
+<dialog class="palette" aria-label="Command menu">
+  <div class="palette__box">
+    <div class="palette__search">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <input class="palette__input" type="text" placeholder="Go to a section, project or link…" aria-label="Search" autocomplete="off" spellcheck="false" />
+      <span class="kbd">esc</span>
+    </div>
+    <ul class="palette__list" role="listbox">
+      {groups.map((g) => (
+        <>
+          <li class="palette__group" data-group={g} role="presentation">{g}</li>
+          {items.filter((i) => i.group === g).map((i) => (
+            <li class="palette__item" role="option" aria-selected="false" data-group={g} data-href={i.href} data-action={i.action}
+                data-search={`${i.label} ${i.hint ?? ''} ${g}`.toLowerCase()}>
+              <span>{i.label}</span>{i.hint && <small>{i.hint}</small>}
+            </li>
+          ))}
+        </>
+      ))}
+      <li class="palette__empty" hidden>No matches.</li>
+    </ul>
+    <div class="palette__foot"><span><span class="kbd">↑↓</span> move</span><span><span class="kbd">↵</span> open</span></div>
+  </div>
+</dialog>
+
+<style>
+  .palette { border: 0; padding: 0; background: transparent; width: min(600px, calc(100vw - 32px)); margin: 12vh auto auto; color: var(--ink); }
+  .palette::backdrop { background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .palette__box { background: var(--surface); border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px -20px rgb(0 0 0 / .4); }
+  .palette__search { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .palette__input { flex: 1; border: 0; background: transparent; color: var(--ink); padding: 18px 0; font: 16px var(--sans); outline: none; }
+  .palette__list { list-style: none; margin: 0; padding: 8px; max-height: min(440px, 56vh); overflow-y: auto; }
+  .palette__group { padding: 10px 10px 6px; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .palette__item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 9px; cursor: pointer; font-size: 14.5px; }
+  .palette__item small { color: var(--muted); font: 12px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+  .palette__item[aria-selected="true"] { background: var(--bg-2); box-shadow: inset 2px 0 0 var(--accent); }
+  .palette__empty { padding: 18px 10px; color: var(--muted); }
+  .palette__foot { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--line); font: 11px var(--mono); color: var(--muted); }
+</style>

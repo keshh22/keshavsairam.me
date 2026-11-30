@@ -1,0 +1,68 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import CommandPalette from '../components/layout/CommandPalette.astro';
+import { site } from '../data/site';
+import { education } from '../data/education';
+import { recruiterSummary } from '../lib/summary';
+import { activeChannels } from '../data/contact';
+
+interface Props { title?: string; description?: string; image?: string }
+const { title = site.title, description = site.description, image = '/og.png' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  jobTitle: `${site.role}, ${site.company}`,
+  knowsAbout: ['Machine Learning', 'Large Language Models', 'Data Science', 'Retrieval-Augmented Generation', 'Computer Vision'],
+  alumniOf: education.filter((e) => !e.upcoming).map((e) => ({ '@type': 'CollegeOrUniversity', name: e.school })),
+  sameAs: activeChannels.map((c) => c.url),
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0e0b" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      (function () {
+        function apply() { try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} }
+        apply(); document.addEventListener('astro:after-swap', function () { apply(); document.documentElement.classList.add('js'); });
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body data-summary={recruiterSummary} data-email={site.email}>
+    <div class="progress" aria-hidden="true"></div>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <CommandPalette />
+    <div class="toast" role="status" aria-live="polite"></div>
+    <script>import '../scripts/main.ts';</script>
+  </body>
+</html>

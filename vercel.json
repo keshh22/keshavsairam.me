@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/KeshavSairam_Resume.pdf",
+      "headers": [{ "key": "Content-Disposition", "value": "inline; filename=\"KeshavSairam_Resume.pdf\"" }]
+    }
+  ]
+}

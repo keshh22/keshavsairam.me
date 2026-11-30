@@ -1,0 +1,88 @@
+---
+import SectionHeader from '../ui/SectionHeader.astro';
+import { experience, fmtMonth } from '../../data/experience';
+
+// Roles are shown newest first (sorted by start date), all expanded.
+const roles = [...experience].sort((a, b) => b.start.localeCompare(a.start));
+const months = (start: string, end: string | null) => {
+  const [y1, m1] = start.split('-').map(Number);
+  const now = new Date();
+  const [y2, m2] = end ? end.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1];
+  const n = (y2 - y1) * 12 + (m2 - m1) + 1;
+  const y = Math.floor(n / 12), m = n % 12;
+  return [y && `${y} yr${y > 1 ? 's' : ''}`, m && `${m} mo${m > 1 ? 's' : ''}`].filter(Boolean).join(' ');
+};
+---
+<section id="experience" class="section wrap">
+  <SectionHeader id="experience" title="Work experience" lede="Most recent first." />
+  <ol class="xp" data-rail>
+    <li class="xp__rail" aria-hidden="true"><span class="xp__fill"></span></li>
+    {roles.map((r) => (
+      <li class="xp__item reveal" id={`xp-${r.id}`} data-rail-item>
+        <div class="xp__meta">
+          <p class="xp__dates">{fmtMonth(r.start)} – {fmtMonth(r.end)}</p>
+          <p class="xp__len">{months(r.start, r.end)}</p>
+          {!r.end && <span class="xp__now">Current role</span>}
+        </div>
+        <article class="xp__body card glow" data-spot>
+          <header class="xp__head">
+            <h3>{r.title}</h3>
+            <p class="xp__co">{r.company}</p>
+          </header>
+          {r.progression && (
+            <ol class="ladder" aria-label="Promotions">
+              {r.progression.map((t, i) => <li style={`--i:${i}`} class:list={{ 'is-top': i === r.progression!.length - 1 }}><span>{t}</span></li>)}
+            </ol>
+          )}
+          <p class="xp__sum">{r.summary}</p>
+          <ul class="xp__pts">{r.points.map((p, i) => <li style={`--i:${i}`}>{p}</li>)}</ul>
+          <div class="xp__foot">
+            <ul class="chips">{r.stack.map((s) => <li>{s}</li>)}</ul>
+            {r.project && <a class="ulink xp__rel" href={`/work/${r.project}/`}>Related project →</a>}
+          </div>
+        </article>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .xp { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .xp__rail { position: absolute; left: 5px; top: 30px; bottom: 30px; width: 2px; border-radius: 2px; background: var(--line); }
+  .xp__fill { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--rail, 0) * 100%); border-radius: 2px;
+    background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 50%, transparent)); box-shadow: 0 0 12px var(--accent); }
+  .xp__item { position: relative; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; padding-left: 30px; }
+  .xp__item::before { content: ""; position: absolute; left: 0; top: 26px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--line-2); transition: background .4s, border-color .4s, box-shadow .4s; }
+  :global(.xp__item.is-lit)::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+  .xp__meta { padding-top: 22px; }
+  .xp__dates { margin: 0; font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+  .xp__len { margin: 4px 0 0; font: 12.5px var(--mono); color: var(--muted); }
+  .xp__now { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+  .xp__now::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .xp__body { padding: clamp(20px, 3vw, 28px); }
+  .xp__item:first-child .xp__body { border-color: var(--line-2); box-shadow: inset 3px 0 0 var(--accent); }
+  .xp__head h3 { font-size: clamp(21px, 2.2vw, 25px); letter-spacing: -.025em; }
+  .xp__co { margin: 4px 0 0; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+  .ladder { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; list-style: none; margin: 14px 0 0; padding: 0; }
+  .ladder li { display: inline-flex; align-items: center; font: 500 12px var(--mono); color: var(--muted); }
+  .ladder li + li::before { content: "→"; margin: 0 10px; color: var(--accent); }
+  .ladder li.is-top span { color: var(--ink); padding: 4px 8px; border-radius: 6px; background: var(--accent-soft); }
+  :global(.js) .xp__item.reveal .ladder li { opacity: 0; transform: translateY(6px); transition: opacity .5s var(--ease), transform .5s var(--ease); transition-delay: calc(150ms + var(--i) * 180ms); }
+  :global(.js) .xp__item.reveal:global(.is-in) .ladder li { opacity: 1; transform: none; }
+  .xp__sum { margin: 14px 0 12px; color: var(--ink); font-weight: 500; }
+  .xp__pts { margin: 0 0 18px; padding-left: 1.1em; display: grid; gap: 8px; }
+  .xp__pts li { color: var(--ink-2); font-size: 15.5px; }
+  :global(.js) .xp__item.reveal .xp__pts li { opacity: 0; transform: translateX(-8px); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(250ms + var(--i) * 110ms); }
+  :global(.js) .xp__item.reveal:global(.is-in) .xp__pts li { opacity: 1; transform: none; }
+  .xp__pts li::marker { color: var(--accent); }
+  .xp__foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .xp__rel { font-size: 14px; }
+  @media (max-width: 760px) {
+    .xp__item { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-left: 26px; }
+    .xp__item::before { top: 4px; }
+    .xp__rail { top: 10px; }
+    .xp__meta { padding-top: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .xp__len, .xp__now { margin: 0; }
+  }
+</style>

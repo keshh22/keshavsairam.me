@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="404 · Keshav Sairam">
+  <section class="nf wrap">
+    <p class="label">HTTP 404</p>
+    <h1>No route matched.</h1>
+    <p>Even the token router couldn’t find this page. Press <span class="kbd">⌘K</span> to search, or go back home.</p>
+    <p><a class="btn btn--primary" href="/">Back to home</a></p>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 64vh; display: grid; place-content: center; text-align: center; gap: 14px; }
+  .nf h1 { font-size: clamp(44px, 8vw, 96px); letter-spacing: -.05em; }
+  .nf p { color: var(--ink-2); margin: 0; }
+</style>

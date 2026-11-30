@@ -1,0 +1,98 @@
+---
+// Dot plot of model results from a paper (data in src/data/publications.ts).
+// A dot plot is used because the axis can't start at zero without hiding the differences.
+import type { Benchmark } from '../../data/publications';
+interface Props { data: Benchmark[]; caption: string }
+const { data, caption } = Astro.props;
+const MIN = 0.84, MAX = 1.0;
+const ticks = [0.84, 0.88, 0.92, 0.96, 1.0];
+const groups = ['Ours', 'Prior work'] as const;
+const metrics = [
+  { id: 'accuracy', label: 'Accuracy' },
+  { id: 'f1', label: 'F1 score' },
+  { id: 'auc', label: 'ROC AUC' },
+];
+---
+<figure class="bench" data-bench data-min={MIN} data-max={MAX} data-metric="accuracy">
+  <div class="bench__top">
+    <div class="bench__metrics" role="group" aria-label="Metric">
+      {metrics.map((m, i) => <button type="button" class="tab" data-metric-btn={m.id} aria-pressed={i === 0 ? 'true' : 'false'}>{m.label}</button>)}
+    </div>
+    <div class="bench__legend" aria-hidden="true">
+      <span><i class="bench__key bench__key--ours"></i>This paper</span>
+      <span><i class="bench__key bench__key--prior"></i>Prior work</span>
+    </div>
+  </div>
+  <div class="bench__plot">
+    {groups.map((g) => (
+      <div class="bench__group">
+        <p class="bench__glabel label">{g === 'Ours' ? 'This paper' : 'Prior work (Sturrock et al.)'}</p>
+        {data.filter((d) => d.group === g).map((d) => (
+          <div class="bench__row" data-row data-model={d.model} data-group={g === 'Ours' ? 'This paper' : 'Prior work'}
+            data-accuracy={d.accuracy} data-f1={d.f1} data-auc={d.auc ?? ''}>
+            <span class="bench__name">{d.model}</span>
+            <span class="bench__track">
+              {ticks.map((t) => <i class="bench__grid" style={`left:${((t - MIN) / (MAX - MIN)) * 100}%`}></i>)}
+              <span class:list={['bench__dot', g === 'Ours' ? 'bench__dot--ours' : 'bench__dot--prior']}></span>
+              <span class="bench__na">not reported</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    ))}
+    <div class="bench__axis" aria-hidden="true">
+      <span></span>
+      <span class="bench__ticks">{ticks.map((t) => <b style={`left:${((t - MIN) / (MAX - MIN)) * 100}%`}>{t.toFixed(2)}</b>)}</span>
+    </div>
+    <div class="bench__tip" data-tip hidden></div>
+  </div>
+  <figcaption>{caption} Axis starts at 0.84 so the differences are visible. Hover a dot for its exact value.</figcaption>
+  <details class="bench__table">
+    <summary>View as table</summary>
+    <table>
+      <thead><tr><th>Model</th><th>Source</th><th>Accuracy</th><th>F1 score</th><th>ROC AUC</th></tr></thead>
+      <tbody>{data.map((d) => <tr><td>{d.model}</td><td>{d.group === 'Ours' ? 'This paper' : 'Prior work'}</td><td>{d.accuracy}</td><td>{d.f1}</td><td>{d.auc ?? '–'}</td></tr>)}</tbody>
+    </table>
+  </details>
+</figure>
+
+<style>
+  .bench { margin: 0; position: relative; }
+  .bench__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .bench__metrics { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bench__metrics .tab { height: 32px; font-size: 13px; }
+  .bench__legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--ink-2); }
+  .bench__legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .bench__key { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .bench__key--ours { background: var(--s1); }
+  .bench__key--prior { border: 2px solid var(--s2); background: transparent; }
+  .bench__plot { position: relative; }
+  .bench__group + .bench__group { margin-top: 12px; }
+  .bench__glabel { margin: 0 0 4px; }
+  .bench__row { display: grid; grid-template-columns: 150px 1fr; align-items: center; height: 30px; }
+  .bench__name { font-size: 13.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bench__track { position: relative; height: 100%; border-bottom: 1px solid var(--line); }
+  .bench__grid { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .bench__dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; transition: left .6s var(--ease), transform .15s; box-shadow: 0 0 0 2px var(--surface); }
+  .bench__dot--ours { background: var(--s1); }
+  .bench__dot--prior { background: var(--surface); border: 2.5px solid var(--s2); }
+  .bench__row:hover .bench__dot { transform: scale(1.35); }
+  .bench__row.is-best .bench__name { color: var(--ink); font-weight: 600; }
+  .bench__row.is-best .bench__dot::after { content: "best"; position: absolute; right: 16px; top: -3px; font: 500 10.5px var(--mono); color: var(--ink); }
+  .bench__na { position: absolute; left: 0; top: 50%; transform: translateY(-50%); font: 11px var(--mono); color: var(--muted); display: none; }
+  .bench__row.is-na .bench__dot { display: none; }
+  .bench__row.is-na .bench__na { display: block; }
+  .bench__axis { display: grid; grid-template-columns: 150px 1fr; height: 22px; }
+  .bench__ticks { position: relative; }
+  .bench__ticks b { position: absolute; top: 6px; transform: translateX(-50%); font: 400 11px var(--mono); color: var(--muted); }
+  .bench__ticks b:last-child { transform: translateX(-100%); }
+  .bench__tip { position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 10px)); display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 12px var(--sans); white-space: nowrap; pointer-events: none; }
+  .bench__tip :global(span) { opacity: .75; }
+  figcaption { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+  .bench__table { margin-top: 10px; font-size: 13px; }
+  .bench__table summary { cursor: pointer; color: var(--ink-2); font: 500 12px var(--mono); }
+  .bench__table table { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .bench__table th, .bench__table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .bench__table th { font: 500 11px var(--mono); text-transform: uppercase; color: var(--muted); }
+  @media (max-width: 560px) { .bench__row, .bench__axis { grid-template-columns: 110px 1fr; } .bench__ticks b:nth-child(even) { display: none; } }
+</style>
