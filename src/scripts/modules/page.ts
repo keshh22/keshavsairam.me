@@ -77,36 +77,3 @@ onPage(() => {
   addEventListener('resize', onScroll);
   return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); cancelAnimationFrame(raf); };
 });
-
-// Hero: cursor spotlight, tilting glance card, magnetic buttons (pointer devices only).
-onPage(() => {
-  const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (!hero || !matchMedia('(hover: hover) and (pointer: fine)').matches || reduceMotion()) return;
-  const card = hero.querySelector<HTMLElement>('[data-tilt]');
-  const magnets = Array.from(hero.querySelectorAll<HTMLElement>('[data-magnet]'));
-  const onMove = (e: PointerEvent) => {
-    const hr = hero.getBoundingClientRect();
-    hero.style.setProperty('--hx', `${e.clientX - hr.left}px`);
-    hero.style.setProperty('--hy', `${e.clientY - hr.top}px`);
-    hero.classList.add('is-hover');
-    if (card) {
-      const r = card.getBoundingClientRect();
-      const inside = e.clientX > r.left - 40 && e.clientX < r.right + 40 && e.clientY > r.top - 40 && e.clientY < r.bottom + 40;
-      if (inside) {
-        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateZ(0)`;
-        card.style.setProperty('--gx', `${(x + 0.5) * 100}%`); card.style.setProperty('--gy', `${(y + 0.5) * 100}%`);
-        card.classList.add('is-tilting');
-      } else { card.style.transform = ''; card.classList.remove('is-tilting'); }
-    }
-    for (const m of magnets) {
-      const r = m.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      const d = Math.hypot(dx, dy);
-      m.style.transform = d < 90 ? `translate(${dx * 0.12}px, ${dy * 0.18}px)` : '';
-    }
-  };
-  const onLeave = () => { hero.classList.remove('is-hover'); if (card) { card.style.transform = ''; card.classList.remove('is-tilting'); } magnets.forEach((m) => (m.style.transform = '')); };
-  hero.addEventListener('pointermove', onMove); hero.addEventListener('pointerleave', onLeave);
-  return () => { hero.removeEventListener('pointermove', onMove); hero.removeEventListener('pointerleave', onLeave); };
-});

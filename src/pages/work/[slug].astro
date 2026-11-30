@@ -9,75 +9,130 @@ export async function getStaticPaths() {
   const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
   return all.map((entry, i) => ({
     params: { slug: entry.id },
-    props: { entry, prev: all[(i - 1 + all.length) % all.length], next: all[(i + 1) % all.length] },
+    props: { entry, next: all[(i + 1) % all.length] },
   }));
 }
-const { entry, prev, next } = Astro.props;
+const { entry, next } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const paper = publications.find((p) => p.project === entry.id);
+const links = [
+  d.paper && { label: d.paperLabel ?? 'Paper', href: d.paper },
+  d.repo && { label: 'Source code', href: d.repo },
+  d.live && { label: 'Live demo', href: d.live },
+].filter(Boolean) as { label: string; href: string }[];
 ---
 <Base title={`${d.title} · Keshav Sairam`} description={d.summary}>
-  <article class="cs wrap">
-    <a class="back" href="/#projects">← All projects</a>
-    <p class="cs__dom">{domains[d.domain]} · {d.year}</p>
-    <h1 class="cs__title">{d.title}</h1>
-    <p class="cs__sum">{d.summary}</p>
-
-    <dl class="cs__facts">
-      <div><dt class="label">Role</dt><dd>{d.role}</dd></div>
-      <div><dt class="label">Stack</dt><dd>{d.stack.slice(0, 5).join(', ')}</dd></div>
-      <div><dt class="label">Links</dt><dd class="cs__links">
-        {d.paper && <a class="ulink" href={d.paper} target="_blank" rel="noreferrer">{d.paperLabel ?? 'Paper'} ↗</a>}
-        {d.repo && <a class="ulink" href={d.repo} target="_blank" rel="noreferrer">Source ↗</a>}
-        {d.live && <a class="ulink" href={d.live} target="_blank" rel="noreferrer">Live ↗</a>}
-        {!d.repo && !d.live && !d.paper && 'Private repository'}
-      </dd></div>
-    </dl>
-
-    <div class="cs__arch card">
-      <p class="label">Architecture</p>
-      <ol class="steps">{d.pipeline.map((st) => <li>{st}</li>)}</ol>
-      {d.metrics.length > 0 && <dl class="cs__metrics">{d.metrics.map((m) => <div><dt>{m.value}</dt><dd>{m.label}</dd></div>)}</dl>}
-    </div>
-
-    {paper?.benchmark && (
-      <div class="cs__chart card"><p class="label">Results</p><BenchmarkChart data={paper.benchmark} caption="Results from Table 6.1 of the paper." /></div>
-    )}
-
-    <div class="prose cs__prose"><Content /></div>
-
-    <nav class="next" aria-label="More projects">
-      <a href={`/work/${prev.id}/`}><small class="label">← Previous</small><b>{prev.data.title}</b></a>
-      <a href={`/work/${next.id}/`}><small class="label">Next →</small><b>{next.data.title}</b></a>
+  <div class="cs wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">/</span><a href="/#projects">Projects</a><span aria-hidden="true">/</span><span aria-current="page">{d.title}</span>
     </nav>
-  </article>
+
+    <div class="cs__grid">
+      <aside class="side">
+        <dl class="side__facts">
+          <div><dt>Type</dt><dd>{domains[d.domain]}</dd></div>
+          <div><dt>Year</dt><dd>{d.year}</dd></div>
+          <div><dt>Role</dt><dd>{d.role}</dd></div>
+          <div><dt>Built with</dt><dd><ul class="chips">{d.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
+          {links.length > 0 && (
+            <div><dt>Links</dt><dd class="side__links">{links.map((l) => <a href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>)}</dd></div>
+          )}
+        </dl>
+      </aside>
+
+      <article class="main">
+        <header class="main__head">
+          <h1>{d.title}</h1>
+          <p class="main__sum">{d.summary}</p>
+          {d.metrics.length > 0 && (
+            <dl class="main__metrics">{d.metrics.map((m) => <div><dt>{m.value}</dt><dd>{m.label}</dd></div>)}</dl>
+          )}
+        </header>
+
+        {d.pipeline.length > 0 && (
+          <section class="block">
+            <h2 class="block__title">Pipeline</h2>
+            <ol class="flow">{d.pipeline.map((st) => <li><span>{st}</span></li>)}</ol>
+          </section>
+        )}
+
+        {paper?.benchmark && (
+          <section class="block">
+            <h2 class="block__title">Results</h2>
+            <BenchmarkChart data={paper.benchmark} caption="Results from Table 6.1 of the paper." />
+          </section>
+        )}
+
+        <div class="prose"><Content /></div>
+
+        <footer class="end">
+          <a class="end__next" href={`/work/${next.id}/`}>
+            <span class="label">Next project</span>
+            <b>{next.data.title} →</b>
+          </a>
+          <a class="end__home" href="/#projects">← All projects</a>
+        </footer>
+      </article>
+    </div>
+  </div>
 </Base>
 
 <style>
-  .cs { padding-top: clamp(28px, 5vw, 56px); }
-  .back { display: inline-block; font: 13px var(--mono); color: var(--muted); text-decoration: none; margin-bottom: 28px; }
-  .back:hover { color: var(--ink); }
-  .cs__dom { font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 12px; }
-  .cs__title { font-size: clamp(40px, 7vw, 88px); letter-spacing: -.05em; line-height: .98; margin-bottom: 18px; max-width: 16ch; }
-  .cs__sum { font-size: clamp(17px, 1.8vw, 21px); color: var(--ink-2); max-width: 40em; }
-  .cs__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 32px 0 16px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
-  .cs__facts > div { background: var(--bg); padding: 16px 18px; }
-  .cs__facts dd { margin: 6px 0 0; font-size: 15px; }
-  .cs__links { display: flex; flex-wrap: wrap; gap: 14px; }
-  .cs__arch, .cs__chart { padding: clamp(18px, 3vw, 28px); margin-bottom: 16px; }
-  .cs__arch .label, .cs__chart > .label { margin-bottom: 16px; }
-  .steps { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; counter-reset: s; }
-  .steps li { counter-increment: s; display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface-2); font: 500 13px var(--mono); }
-  .steps li::before { content: counter(s); font-size: 11px; color: var(--accent); }
-  .cs__metrics { display: flex; flex-wrap: wrap; gap: 28px; margin: 22px 0 0; padding-top: 18px; border-top: 1px dashed var(--line); }
-  .cs__metrics dt { font-size: 30px; font-weight: 600; letter-spacing: -.04em; }
-  .cs__metrics dd { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
-  .cs__prose { margin: clamp(32px, 5vw, 56px) auto 0; }
-  .next { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: clamp(56px, 8vw, 96px); }
-  .next a { display: grid; gap: 6px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; transition: border-color .2s, background .2s; }
-  .next a:hover { border-color: var(--line-2); background: var(--surface); }
-  .next b { font-size: 22px; letter-spacing: -.03em; }
-  .next a:last-child { text-align: right; }
-  @media (max-width: 720px) { .cs__facts { grid-template-columns: minmax(0, 1fr); } .next { grid-template-columns: minmax(0, 1fr); } .next a:last-child { text-align: left; } }
+  .cs { padding-top: clamp(24px, 4vw, 40px); }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); margin-bottom: clamp(24px, 4vw, 44px); }
+  .crumbs a { color: var(--ink-2); text-decoration: none; }
+  .crumbs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .crumbs [aria-current] { color: var(--ink); font-weight: 500; }
+
+  .cs__grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+
+  /* sidebar */
+  .side { position: sticky; top: 88px; }
+  .side__facts { margin: 0; }
+  .side__facts > div { padding: 14px 0; border-top: 1px solid var(--line); }
+  .side__facts > div:first-child { border-top: 0; padding-top: 4px; }
+  .side__facts dt { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+  .side__facts dd { margin: 0; font-size: 14.5px; }
+  .side__facts .chips li { font-size: 11.5px; padding: 5px 8px; }
+  .side__links { display: grid; gap: 6px; }
+  .side__links a { font-weight: 500; text-decoration: none; color: var(--ink); }
+  .side__links a:hover { color: var(--accent); }
+
+  /* main column */
+  .main { max-width: 720px; }
+  .main__head h1 { font-size: clamp(36px, 5.4vw, 60px); letter-spacing: -.045em; line-height: 1.02; margin-bottom: 16px; }
+  .main__sum { font-size: clamp(17px, 1.8vw, 20px); color: var(--ink-2); line-height: 1.55; margin: 0; }
+  .main__metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin: 28px 0 0; max-width: 480px; }
+  .main__metrics div { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+  .main__metrics dt { font-size: clamp(19px, 5vw, 24px); font-weight: 600; letter-spacing: -.03em; }
+  .main__metrics dd { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+  .block { margin-top: clamp(36px, 5vw, 52px); }
+  .block__title, .prose :global(h2) { font-size: 13px; font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .flow { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 0; }
+  .flow li { position: relative; counter-increment: s; display: flex; align-items: center; gap: 14px; padding: 7px 0; }
+  .flow li::before { content: counter(s); flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid var(--line-2); background: var(--surface); font: 500 12px var(--mono); color: var(--accent); position: relative; z-index: 1; }
+  .flow li + li::after { content: ""; position: absolute; left: 13px; top: -7px; height: 14px; width: 1px; background: var(--line-2); }
+  .flow li:last-child::before { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .flow li span { font: 500 14px var(--mono); color: var(--ink); }
+
+  .prose { margin-top: clamp(36px, 5vw, 52px); max-width: none; }
+  .prose :global(h2) { margin-top: 44px; }
+  .prose :global(h2:first-child) { margin-top: 0; }
+
+  .end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: clamp(48px, 7vw, 80px); padding-top: 24px; border-top: 1px solid var(--line); }
+  .end__next { display: grid; gap: 4px; text-decoration: none; }
+  .end__next b { font-size: 20px; letter-spacing: -.02em; }
+  .end__next:hover b { color: var(--accent); }
+  .end__home { font-size: 14.5px; font-weight: 500; color: var(--ink-2); text-decoration: none; }
+  .end__home:hover { color: var(--ink); }
+
+  @media (max-width: 900px) {
+    .cs__grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .side { position: static; order: 2; }
+    .main { order: 1; }
+    .side__facts { margin-top: 36px; }
+  }
 </style>
