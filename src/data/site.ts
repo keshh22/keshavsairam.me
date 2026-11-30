@@ -8,11 +8,11 @@ export const site = {
   url: 'https://keshavsairam.me',
   title: 'Keshav Sairam · AI / ML Engineer',
   description:
-    'AI / ML engineer and Data Science Team Lead shipping LLM systems. Incoming MSCS at UMass Amherst (Fall 2027), seeking Summer 2028 ML, data science, AI and software engineering internships.',
+    'AI / ML engineer and Data Science Team Lead shipping LLM systems on AWS and Azure. Two peer-reviewed papers. Open to ML, AI, data science and software engineering roles.',
   headline: 'AI / ML engineer who ships LLM systems to production.',
   // Two or three sentences under your name in the hero.
   summary:
-    'Data Science Team Lead at Emplay, leading a GenAI assistant on AWS for 5,000+ Cisco Solutions Engineers. Previously shipped an NL-to-SQL assistant used by 350+ factory workers at Trelleborg, and published two peer-reviewed papers. Starting an MS in Computer Science at UMass Amherst in Fall 2027.',
+    'Data Science Team Lead at Emplay, leading a GenAI assistant on AWS for 5,000+ Cisco Solutions Engineers. Previously shipped an NL-to-SQL assistant used by 350+ factory workers at Trelleborg, and published two peer-reviewed papers.',
   shortTitle: 'AI / ML Engineer', // shown next to your name in the header
   focus: ['LLM systems', 'Machine learning', 'Data science'],
   role: 'Data Science Team Lead',
@@ -22,7 +22,7 @@ export const site = {
   timezone: 'Asia/Kolkata',
   timezoneLabel: 'Bangalore',
   // Shown in the green status pill at the top of the page.
-  status: 'Seeking Summer 2028 internships · ML · DS · AI · SWE',
+  status: 'Open to ML · AI · Data science · SWE roles',
   // The PDF in public/. Downloads are saved as "KeshavSairam_Resume.pdf". Replace the file to update it.
   resume: '/KeshavSairam_Resume.pdf',
   resumeUpdated: 'Nov 2026',

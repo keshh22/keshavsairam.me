@@ -50,16 +50,6 @@ export const channels: Channel[] = [
     placement: ['contact'],
   },
   {
-    id: 'handshake',
-    label: 'Handshake',
-    // Handshake profiles aren't public links. Once your UMass Handshake profile is live (Fall 2027),
-    // set url to 'https://app.joinhandshake.com/' so employers know to find you there.
-    url: '',
-    handle: 'UMass Amherst',
-    purpose: 'Campus recruiting at UMass Amherst',
-    placement: ['contact'],
-  },
-  {
     id: 'instagram',
     label: 'Instagram',
     url: 'https://www.instagram.com/whoiskesh/',

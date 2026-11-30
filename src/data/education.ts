@@ -1,15 +1,5 @@
+// Degrees, newest first. Add an entry with `upcoming: true` to show an incoming program.
 export const education = [
-  {
-    id: 'umass',
-    school: 'University of Massachusetts Amherst',
-    short: 'MS Computer Science, UMass Amherst',
-    degree: 'MS, Computer Science',
-    start: '2027-09',
-    end: null as string | null,
-    years: 'Starting Fall 2027',
-    detail: 'Manning College of Information & Computer Sciences',
-    upcoming: true,
-  },
   {
     id: 'dsu',
     school: 'Dayananda Sagar University',

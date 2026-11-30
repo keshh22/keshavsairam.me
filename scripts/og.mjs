@@ -8,7 +8,7 @@ const src = readFileSync(new URL('../src/data/site.ts', import.meta.url), 'utf8'
 const pick = (k) => src.match(new RegExp(`${k}: '([^']+)'`))?.[1] ?? '';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const name = pick('name'), headline = pick('headline'), status = pick('status');
-const role = `${pick("role")} at ${pick("company")} · Incoming MSCS, UMass Amherst`;
+const role = `${pick("role")} at ${pick("company")} · ${pick("location")}`;
 
 const words = headline.split(' '); const lines = ['']; 
 for (const w of words) { if ((lines.at(-1) + ' ' + w).trim().length > 26) lines.push(w); else lines[lines.length - 1] = (lines.at(-1) + ' ' + w).trim(); }
