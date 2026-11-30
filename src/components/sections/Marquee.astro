@@ -1,0 +1,31 @@
+---
+// Slow-scrolling strip of the main tools you use, shown under the hero.
+// Edit the list below to change what scrolls.
+const items = ['Python', 'AWS Bedrock', 'LangChain', 'Amazon Neptune', 'PyTorch', 'Azure OpenAI', 'RAG', 'TensorFlow', 'OpenSearch', 'Lambda', 'Step Functions', 'scikit-learn', 'FastAPI', 'SQL', 'Power BI', 'OpenCV'];
+---
+<div class="mq" aria-label="Tools I work with">
+  <div class="mq__track">
+    {[0, 1].map((copy) => (
+      <ul class="mq__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+        {items.map((t) => <li>{t}<span class="mq__dot" aria-hidden="true"></span></li>)}
+      </ul>
+    ))}
+  </div>
+</div>
+
+<style>
+  .mq { position: relative; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0;
+    background: color-mix(in srgb, var(--bg-2) 60%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .mq__track { display: flex; width: max-content; animation: scroll 60s linear infinite; }
+  .mq:hover .mq__track { animation-play-state: paused; }
+  .mq__list { display: flex; list-style: none; margin: 0; padding: 0; }
+  .mq__list li { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font: 500 15px var(--mono); color: var(--ink-2); white-space: nowrap; }
+  .mq__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 10px var(--accent); }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .mq__track { animation: none; width: auto; }
+    .mq__list { flex-wrap: wrap; justify-content: center; row-gap: 10px; }
+    .mq__list[aria-hidden] { display: none; }
+  }
+</style>

@@ -18,9 +18,8 @@ export async function copy(text: string, msg: string) {
 }
 
 export function currentTheme(): 'light' | 'dark' {
-  const t = document.documentElement.dataset.theme;
-  if (t === 'light' || t === 'dark') return t;
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // Dark is the default; light only when chosen.
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 }
 export function toggleTheme() {
   const next = currentTheme() === 'dark' ? 'light' : 'dark';

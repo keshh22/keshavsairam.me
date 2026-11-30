@@ -10,6 +10,12 @@ export const site = {
   description:
     'AI / ML engineer and Data Science Team Lead shipping LLM systems on AWS and Azure. Two peer-reviewed papers. Open to ML, AI, data science and software engineering roles.',
   headline: 'AI / ML engineer who ships LLM systems to production.',
+  // The hero headline cycles through `rotate` between `before` and `after`.
+  headlineParts: {
+    before: 'AI / ML engineer who ships',
+    rotate: ['LLM systems to production.', 'GenAI assistants on AWS.', 'graph-based RAG.', 'NL-to-SQL agents.'],
+    after: '',
+  },
   // Two or three sentences under your name in the hero.
   summary:
     'Data Science Team Lead at Emplay, leading a GenAI assistant on AWS for 5,000+ Cisco Solutions Engineers. Previously shipped an NL-to-SQL assistant used by 350+ factory workers at Trelleborg, and published two peer-reviewed papers.',

@@ -6,10 +6,12 @@ import { snapshot } from '../../data/hiring';
 import { channelsFor } from '../../data/contact';
 import { hasResume } from '../../lib/site';
 
-// Letters of the name animate in one by one; the headline animates word by word.
-let n = 0;
-const nameWords = site.name.split(' ').map((w) => [...w].map((ch) => ({ ch, i: n++ })));
-const headWords = site.headline.split(' ');
+// First name rises in letter by letter; the surname wipes in with a moving gradient.
+const [first, ...restName] = site.name.split(' ');
+const firstChars = [...first];
+const last = restName.join(' ');
+const hp = site.headlineParts;
+const beforeWords = hp.before.split(' ');
 // Small line icons for the quiet link row.
 const icons: Record<string, string> = {
   linkedin: '<path d="M6.5 9.5v8M6.5 6.5v.01M10.5 17.5v-4.75a2.75 2.75 0 0 1 5.5 0v4.75M10.5 9.5v8" />',
@@ -29,16 +31,16 @@ const icons: Record<string, string> = {
       <p class="status enter" style="--n:0"><span class="pulse" aria-hidden="true"></span>{site.status}</p>
 
       <h1 class="hero__name" aria-label={site.name}>
-        {nameWords.map((w, wi) => (
-          <>
-            {wi > 0 && ' '}
-            <span class="word" aria-hidden="true">{w.map(({ ch, i }) => <span class="ch" style={`--i:${i}`}>{ch}</span>)}</span>
-          </>
-        ))}
+        <span class="word" aria-hidden="true">{firstChars.map((ch, i) => <span class="ch" style={`--i:${i}`}>{ch}</span>)}</span>{' '}
+        <span class="word" aria-hidden="true"><span class="last">{last}</span></span>
       </h1>
 
       <p class="hero__role" aria-label={site.headline}>
-        {headWords.map((w, i) => <><span class="hw" style={`--i:${i}`} aria-hidden="true">{w}</span>{' '}</>)}
+        {beforeWords.map((w, i) => <><span class="hw" style={`--i:${i}`} aria-hidden="true">{w}</span>{' '}</>)}
+        <span class="rot hw" style={`--i:${beforeWords.length}; --n:${hp.rotate.length}`} aria-hidden="true">
+          {hp.rotate.map((w, i) => <span class="rot__w" style={`--k:${i}`}>{w}</span>)}
+        </span>
+        {hp.after && <>{' '}<span class="hw" style={`--i:${beforeWords.length + 1}`} aria-hidden="true">{hp.after}</span></>}
       </p>
       <p class="hero__sum enter" style="--n:6">{site.summary}</p>
 
@@ -91,9 +93,9 @@ const icons: Record<string, string> = {
 
   /* ---- background: drifting aurora + grid + cursor spotlight ---- */
   .hero__bg { position: absolute; inset: 0; z-index: -1; }
-  .aurora { position: absolute; inset: -20% -10% 0; filter: blur(70px); opacity: .85; }
+  .aurora { position: absolute; inset: -20% -10% 0; filter: blur(70px); opacity: 1; }
   .aurora i { position: absolute; border-radius: 50%; mix-blend-mode: normal; }
-  .aurora i:nth-child(1) { width: 46vw; height: 46vw; right: -6vw; top: -18vw; background: radial-gradient(circle, var(--glow-a), transparent 65%); animation: drift1 22s ease-in-out infinite alternate; }
+  .aurora i:nth-child(1) { width: 50vw; height: 50vw; right: -8vw; top: -20vw; background: radial-gradient(circle, var(--glow-a), transparent 65%); animation: drift1 22s ease-in-out infinite alternate; }
   .aurora i:nth-child(2) { width: 38vw; height: 38vw; right: 22vw; top: -10vw; background: radial-gradient(circle, var(--glow-b), transparent 65%); animation: drift2 26s ease-in-out infinite alternate; }
   .aurora i:nth-child(3) { width: 30vw; height: 30vw; left: -8vw; top: 8vw; background: radial-gradient(circle, var(--glow-c), transparent 65%); animation: drift3 30s ease-in-out infinite alternate; }
   @keyframes drift1 { to { transform: translate(-8vw, 6vw) scale(1.1); } }
@@ -105,18 +107,29 @@ const icons: Record<string, string> = {
 
   .hero__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 
-  .status { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 12px; border-radius: 999px; border: 1px solid var(--line-2);
+  .status { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 12px; border-radius: 999px; border: 1px solid var(--line-2);
     background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(8px); font-size: 13.5px; font-weight: 500; margin-bottom: 28px; text-wrap: balance; }
 
   /* ---- name: letters rise out of a mask ---- */
   .hero__name { font-size: clamp(52px, 7.6vw, 100px); letter-spacing: -.055em; line-height: .95; margin-bottom: 20px; }
   .word { display: inline-block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; vertical-align: top; }
-  .ch { display: inline-block; animation: chIn .9s var(--ease) both; animation-delay: calc(120ms + var(--i) * 38ms); }
+  .ch { display: inline-block; animation: chIn .9s var(--ease-out) both; animation-delay: calc(120ms + var(--i) * 45ms); }
   @keyframes chIn { from { transform: translateY(110%) rotate(6deg); } }
-  /* the surname gets a slow-moving gradient sheen */
-  .word:last-child .ch { background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 40%, var(--accent) 50%, var(--ink) 60%, var(--ink) 100%) 0 0 / 300% 100%;
-    -webkit-background-clip: text; background-clip: text; color: transparent; animation: chIn .9s var(--ease) both, sheen 7s ease-in-out 1.6s infinite; animation-delay: calc(120ms + var(--i) * 38ms), 1.6s; }
-  @keyframes sheen { 0%, 60% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+  /* surname: wipes up into view, then its gradient drifts slowly */
+  .last { display: inline-block; padding-right: .04em; background: var(--grad); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: lastIn 1.1s var(--ease-out) .45s both, pan 9s ease-in-out 1.6s infinite alternate; }
+  @keyframes lastIn { from { transform: translateY(105%); } }
+  @keyframes pan { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+
+  /* rotating phrase in the headline */
+  .rot.hw { display: inline-grid; justify-items: start; vertical-align: bottom; overflow: hidden; padding: 0 .05em; }
+  .rot__w { grid-area: 1 / 1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 600;
+    opacity: 0; animation: rot calc(var(--n) * 2.8s) var(--ease-out) infinite; animation-delay: calc(.9s + var(--k) * 2.8s); }
+  @keyframes rot {
+    0% { opacity: 0; transform: translateY(70%); filter: blur(6px); }
+    5%, 21% { opacity: 1; transform: none; filter: none; }
+    26%, 100% { opacity: 0; transform: translateY(-70%); filter: blur(6px); }
+  }
 
   .hero__role { font-size: clamp(20px, 2.3vw, 27px); font-weight: 500; letter-spacing: -.02em; line-height: 1.3; margin-bottom: 18px; max-width: 26ch; }
   .hw { display: inline-block; animation: wIn .7s var(--ease) both; animation-delay: calc(650ms + var(--i) * 45ms); }
@@ -136,12 +149,12 @@ const icons: Record<string, string> = {
   .glance { position: relative; padding: 24px;
     box-shadow: 0 30px 60px -36px rgb(0 0 0 / .35); background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px); }
   .glance::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
-    background: conic-gradient(from var(--angle), transparent 0 62%, var(--accent) 78%, transparent 92%);
+    background: conic-gradient(from var(--angle), transparent 0 55%, var(--accent-3) 68%, var(--accent) 78%, var(--accent-2) 86%, transparent 94%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
     animation: spin 7s linear infinite; }
   .glance__head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
   .glance__ring { position: relative; flex: none; width: 68px; height: 68px; border-radius: 50%; padding: 2px;
-    background: conic-gradient(from var(--angle), var(--accent), transparent 40%, var(--accent)); animation: spin 7s linear infinite; }
+    background: conic-gradient(from var(--angle), var(--accent), var(--accent-2), transparent 55%, var(--accent)); animation: spin 7s linear infinite; }
   .glance__img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 25%; border: 2px solid var(--surface); }
   .glance__now { margin: 4px 0 0; font-weight: 600; font-size: 16px; line-height: 1.3; letter-spacing: -.01em; }
   .glance__now span { font-weight: 400; color: var(--muted); }
@@ -172,6 +185,8 @@ const icons: Record<string, string> = {
   @media (prefers-reduced-motion: reduce) {
     .aurora i, .glance::before, .glance__ring, .cue__line::after { animation: none !important; }
     .ch, .hw, .glance__list > div { animation: none !important; }
-    .word:last-child .ch { animation: none !important; }
+    .last, .rot__w { animation: none !important; }
+    .rot__w:not(:first-child) { display: none; }
+    .rot__w:first-child { opacity: 1; }
   }
 </style>

@@ -50,11 +50,11 @@ const months = (start: string, end: string | null) => {
   .xp { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
   .xp__rail { position: absolute; left: 5px; top: 30px; bottom: 30px; width: 2px; border-radius: 2px; background: var(--line); }
   .xp__fill { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--rail, 0) * 100%); border-radius: 2px;
-    background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 50%, transparent)); box-shadow: 0 0 12px var(--accent); }
+    background: linear-gradient(180deg, var(--accent-3), var(--accent) 50%, var(--accent-2)); box-shadow: 0 0 14px var(--accent); }
   .xp__item { position: relative; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; padding-left: 30px; }
   .xp__item::before { content: ""; position: absolute; left: 0; top: 26px; width: 12px; height: 12px; border-radius: 50%;
     background: var(--bg); border: 2px solid var(--line-2); transition: background .4s, border-color .4s, box-shadow .4s; }
-  :global(.xp__item.is-lit)::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+  :global(.xp__item.is-lit)::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft), 0 0 18px var(--accent); }
   .xp__meta { padding-top: 22px; }
   .xp__dates { margin: 0; font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
   .xp__len { margin: 4px 0 0; font: 12.5px var(--mono); color: var(--muted); }
